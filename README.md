@@ -65,6 +65,13 @@ The six scenarios are `parallel_up`, `parallel_down`, `steepener`, `flattener`, 
 | `whole_life_insurance(table, curve, age, benefit=1.0)` | Actuarial present value of a whole life insurance (term insurance to the end of the table). |
 | `life_annuity_due(table, curve, age, n=None, payment=1.0)` | Actuarial present value of a life annuity paid at the start of each year while alive; for life if `n` is None. |
 
+### `alm.analysis.immunization`
+
+| Function | Description |
+| --- | --- |
+| `Bond(cashflow, y)` | A bond at a flat yield `y`, with `.pv`, `.duration` and `.convexity`. |
+| `immunize(liability, bonds, y, allow_short=False)` | Choose how much PV to put into each bond so the portfolio matches the liability's PV and duration, with the highest convexity (a linear program). Returns weights, convexities and whether the solver succeeded. |
+
 ## Example
 
 ```python
