@@ -53,9 +53,9 @@ Asset-liability management toolkit for banks and life insurers.
 | Function | Description |
 | --- | --- |
 | `basel_shocks(tenors, parallel_bp, short_bp, long_bp)` | The six Basel IRRBB standard shocks, in bp at each tenor. |
-| `basel_scenarios(curve, parallel_bp, short_bp, long_bp)` | `{scenario name: shocked curve}` for the six shocks. |
+| `basel_scenarios(curve, parallel_bp, short_bp, long_bp, floor=None)` | `{scenario name: shocked curve}` for the six shocks. `floor` is an optional lower limit on post-shock rates (no higher than 0). |
 
-The six scenarios are `parallel_up`, `parallel_down`, `steepener`, `flattener`, `short_up` and `short_down`.
+The six scenarios are `parallel_up`, `parallel_down`, `steepener`, `flattener`, `short_up` and `short_down`. Shock sizes are passed in by the user: the Basel table has no TWD values, so state the source or assumption for the numbers you use.
 
 ## Example
 
@@ -68,8 +68,8 @@ from alm.scenarios.basel import basel_scenarios
 curve = YieldCurve(tenors=[1, 5, 10], rates=[0.015, 0.02, 0.025])
 bond = CashFlow(times=[1, 2, 3], amounts=[5, 5, 105])
 
-bond.present_value(curve)          # 109.40
-effective_duration(bond, curve)    # 2.87
+bond.present_value(curve)  # 109.40
+effective_duration(bond, curve)  # 2.87
 
 base = bond.present_value(curve)
 for name, shocked in basel_scenarios(curve, 200, 300, 150).items():

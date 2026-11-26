@@ -51,3 +51,21 @@ def test_basel_scenarios_shift_the_curve():
     assert scenarios["parallel_up"].rates == pytest.approx([0.04, 0.05], abs=1e-9)
     # The original curve is unchanged.
     assert curve.rates == pytest.approx([0.02, 0.03], abs=1e-9)
+
+
+def test_floor():
+    curve = YieldCurve(tenors=[1, 5], rates=[0.005, 0.01])
+    # -200bp takes the rates to -1.5% and -1%.
+    no_floor = basel_scenarios(curve, 200, 300, 150)
+    assert no_floor["parallel_down"].rates == pytest.approx([-0.015, -0.01], abs=1e-9)
+    # With a -1.2% floor, only the 1y rate is lifted.
+    floored = basel_scenarios(curve, 200, 300, 150, floor=-0.012)
+    assert floored["parallel_down"].rates == pytest.approx([-0.012, -0.01], abs=1e-9)
+    # Rates above the floor are unchanged.
+    assert floored["parallel_up"].rates == pytest.approx([0.025, 0.03], abs=1e-9)
+
+
+def test_rejects_positive_floor():
+    curve = YieldCurve(tenors=[1, 5], rates=[0.02, 0.03])
+    with pytest.raises(ValueError):
+        basel_scenarios(curve, 200, 300, 150, floor=0.01)

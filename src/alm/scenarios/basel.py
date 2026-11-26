@@ -1,4 +1,5 @@
 import numpy as np
+from alm.core.curve import YieldCurve
 
 
 def basel_shocks(tenors, parallel_bp, short_bp, long_bp):
@@ -20,8 +21,19 @@ def basel_shocks(tenors, parallel_bp, short_bp, long_bp):
     }
 
 
-def basel_scenarios(curve, parallel_bp, short_bp, long_bp):
+def basel_scenarios(curve, parallel_bp, short_bp, long_bp, floor=None):
     # Apply each shock to the curve's own tenors.
     # Returns {scenario name: shocked curve}; the original curve is unchanged.
+    # floor: optional lower limit on post-shock rates, e.g. floor=-0.02.
+    # Basel lets the supervisor set it, but it must not be greater than zero.
+    if floor is not None and floor > 0:
+        raise ValueError("floor must not be greater than zero")
+
     shocks = basel_shocks(curve.tenors, parallel_bp, short_bp, long_bp)
-    return {name: curve.shift(shock) for name, shock in shocks.items()}
+    scenarios = {}
+    for name, shock in shocks.items():
+        shocked = curve.shift(shock)
+        if floor is not None:
+            shocked = YieldCurve(shocked.tenors, np.maximum(shocked.rates, floor))
+        scenarios[name] = shocked
+    return scenarios
