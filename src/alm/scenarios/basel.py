@@ -1,4 +1,5 @@
 import numpy as np
+
 from alm.core.curve import YieldCurve
 
 

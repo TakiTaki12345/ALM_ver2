@@ -57,6 +57,14 @@ Asset-liability management toolkit for banks and life insurers.
 
 The six scenarios are `parallel_up`, `parallel_down`, `steepener`, `flattener`, `short_up` and `short_down`. Shock sizes are passed in by the user: the Basel table has no TWD values, so state the source or assumption for the numbers you use.
 
+### `alm.insurance.life_insurance`
+
+| Function | Description |
+| --- | --- |
+| `term_insurance(table, curve, age, n, benefit=1.0)` | Actuarial present value of an n-year term insurance, paid at the end of the year of death. |
+| `whole_life_insurance(table, curve, age, benefit=1.0)` | Actuarial present value of a whole life insurance (term insurance to the end of the table). |
+| `life_annuity_due(table, curve, age, n=None, payment=1.0)` | Actuarial present value of a life annuity paid at the start of each year while alive; for life if `n` is None. |
+
 ## Example
 
 ```python
