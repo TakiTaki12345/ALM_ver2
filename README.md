@@ -57,6 +57,16 @@ Asset-liability management toolkit for banks and life insurers.
 
 The six scenarios are `parallel_up`, `parallel_down`, `steepener`, `flattener`, `short_up` and `short_down`. Shock sizes are passed in by the user: the Basel table has no TWD values, so state the source or assumption for the numbers you use.
 
+### `alm.scenarios.rate_tree`
+
+| Function | Description |
+| --- | --- |
+| `RateTree(r0, u, d, n_steps, p=0.5, dt=1.0)` | Recombining binomial tree of short rates, `r(i, j) = r0 * u**j * d**(i - j)`. |
+| `.short_rate(i, j)` | Short rate at step `i`, node `j` (number of up-moves). |
+| `.node_count()` | Total number of nodes, `(n + 1)(n + 2) / 2`. |
+| `price_bond(cashflow, tree)` | Price a bond's cash flows by backward induction on the tree. |
+| `price_bond_with_option(cashflow, tree, option_type, schedule)` | Price a callable (`"call"`) or putable (`"put"`) bond; `schedule` maps a step to its strike. |
+
 ### `alm.insurance.life_insurance`
 
 | Function | Description |
