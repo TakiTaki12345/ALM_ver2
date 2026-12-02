@@ -82,6 +82,17 @@ The six scenarios are `parallel_up`, `parallel_down`, `steepener`, `flattener`, 
 | `Bond(cashflow, y)` | A bond at a flat yield `y`, with `.pv`, `.duration` and `.convexity`. |
 | `immunize(liability, bonds, y, allow_short=False)` | Choose how much PV to put into each bond so the portfolio matches the liability's PV and duration, with the highest convexity (a linear program). Returns weights, convexities and whether the solver succeeded. |
 
+## Notebooks
+
+Each notebook shows the basic functions first, then how the modules work together.
+
+| Notebook | Basic functions | How the modules work together |
+| --- | --- | --- |
+| [01 Curves and cash flows](notebooks/01_curves_and_cashflows.ipynb) | Zero rates, discount factors, forward rates, `shift`; `CashFlow` PV, `merge`, `bucket` | A bond and two deposits merged into one net cash flow, then grouped into a repricing gap table |
+| [02 Interest rate risk](notebooks/02_interest_rate_risk.ipynb) | Duration, convexity, effective duration; the six Basel shocks and the floor | A small bank's ΔEVE under each Basel shock, checked against its equity duration |
+| [03 Life insurance](notebooks/03_life_insurance.ipynb) | SULT table, survival, insurance and annuity prices, net premiums (checked against published SULT values) | An annuity block turned into a `CashFlow`, with its duration and its value under the Basel shocks |
+| [04 End-to-end ALM](notebooks/04_end_to_end_alm.ipynb) | Rate tree; plain, callable and putable bonds | The annuity liability immunized with zero-coupon bonds, then stress-tested with parallel moves and the Basel shocks |
+
 ## Example
 
 ```python
