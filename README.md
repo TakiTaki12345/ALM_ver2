@@ -67,6 +67,17 @@ The six scenarios are `parallel_up`, `parallel_down`, `steepener`, `flattener`, 
 | `price_bond(cashflow, tree)` | Price a bond's cash flows by backward induction on the tree. |
 | `price_bond_with_option(cashflow, tree, option_type, schedule)` | Price a callable (`"call"`) or putable (`"put"`) bond; `schedule` maps a step to its strike. |
 
+### `alm.banking.positions`
+
+Every position inherits from `Position` and overrides `.cashflows(curve)`, which returns a `CashFlow` (assets positive, liabilities negative). The curve is not used yet; it is part of the interface so that rate-dependent behavior can be added later. A new product only needs a new subclass.
+
+| Function | Description |
+| --- | --- |
+| `FixedRateLoan(notional, rate, maturity, frequency=1)` | Bullet loan: coupons each period, principal at maturity. |
+| `FloatingRateLoan(notional, rate, next_reset)` | Floating-rate loan, repaid with interest at the next reset date (Basel treatment). |
+| `TermDeposit(amount, rate, maturity)` | Time deposit: principal plus simple interest paid at maturity. |
+| `DemandDeposit(balance, core_ratio, core_maturity)` | Deposit with no fixed maturity: the non-core part leaves overnight, the core part at its average maturity. |
+
 ### `alm.insurance.life_insurance`
 
 | Function | Description |

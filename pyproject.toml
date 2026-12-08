@@ -29,7 +29,9 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Turn every warning, including DeprecationWarning, into a test failure.
+filterwarnings = ["error"]
 addopts = ["--import-mode=importlib"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["E", "F", "I", "UP", "B", "NPY"]
