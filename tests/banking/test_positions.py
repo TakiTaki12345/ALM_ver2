@@ -49,9 +49,16 @@ def test_term_deposit_is_an_outflow():
 
 
 def test_demand_deposit_split_into_core_and_non_core():
-    cf = DemandDeposit(100, core_ratio=0.6, core_maturity=3).cashflows(CURVE)
+    cf = DemandDeposit(100, "retail_transactional", 0.6, 3).cashflows(CURVE)
     assert list(cf.times) == pytest.approx([OVERNIGHT, 3])
     assert list(cf.amounts) == pytest.approx([-40, -60])
+
+
+def test_demand_deposit_at_the_basel_caps():
+    # Wholesale caps: core ratio at most 50%, average maturity at most 4 years.
+    cf = DemandDeposit(100, "wholesale", 0.5, 4).cashflows(CURVE)
+    assert list(cf.times) == pytest.approx([OVERNIGHT, 4])
+    assert list(cf.amounts) == pytest.approx([-50, -50])
 
 
 def test_every_position_follows_the_interface():
@@ -59,7 +66,7 @@ def test_every_position_follows_the_interface():
         FixedRateLoan(100, 0.03, 3),
         FloatingRateLoan(100, 0.02, 0.25),
         TermDeposit(100, 0.015, 2),
-        DemandDeposit(100, core_ratio=0.6, core_maturity=3),
+        DemandDeposit(100, "retail_transactional", 0.6, 3),
     ]
     for position in positions:
         assert isinstance(position, Position)
@@ -79,8 +86,12 @@ def test_rejects_invalid_input():
         lambda: FloatingRateLoan(100, 0.02, 0),
         lambda: TermDeposit(-100, 0.015, 2),
         lambda: TermDeposit(100, 0.015, 0),
-        lambda: DemandDeposit(100, core_ratio=1.2, core_maturity=3),
-        lambda: DemandDeposit(100, core_ratio=0.6, core_maturity=0),
+        lambda: DemandDeposit(100, "savings", 0.6, 3),  # unknown category
+        lambda: DemandDeposit(100, "retail_transactional", 0.95, 3),  # above 90%
+        lambda: DemandDeposit(100, "retail_transactional", 0.6, 5.5),  # above 5Y
+        lambda: DemandDeposit(100, "retail_non_transactional", 0.6, 4.6),  # above 4.5Y
+        lambda: DemandDeposit(100, "wholesale", 0.6, 3),  # above 50%
+        lambda: DemandDeposit(100, "retail_transactional", 0.6, 0),
     ]
     for make in invalid:
         with pytest.raises(ValueError):

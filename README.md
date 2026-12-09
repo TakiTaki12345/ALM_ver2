@@ -76,7 +76,15 @@ Every position inherits from `Position` and overrides `.cashflows(curve)`, which
 | `FixedRateLoan(notional, rate, maturity, frequency=1)` | Bullet loan: coupons each period, principal at maturity. |
 | `FloatingRateLoan(notional, rate, next_reset)` | Floating-rate loan, repaid with interest at the next reset date (Basel treatment). |
 | `TermDeposit(amount, rate, maturity)` | Time deposit: principal plus simple interest paid at maturity. |
-| `DemandDeposit(balance, core_ratio, core_maturity)` | Deposit with no fixed maturity: the non-core part leaves overnight, the core part at its average maturity. |
+| `DemandDeposit(balance, category, core_ratio, core_maturity)` | Deposit with no fixed maturity: the non-core part leaves overnight, the core part at its average maturity. `ValueError` if the core ratio or average maturity is above the Basel cap for the category. |
+| `CORE_DEPOSIT_CAPS` | Basel caps (SRP31 Table 4), `{category: (max core ratio, max average maturity)}`: `retail_transactional` 90% / 5 years, `retail_non_transactional` 70% / 4.5 years, `wholesale` 50% / 4 years. |
+
+### `alm.banking.gap`
+
+| Function | Description |
+| --- | --- |
+| `BASEL_BUCKETS` | The 19 Basel time buckets (SRP31 Table 3) as rows of `(upper bound, midpoint)`. A bucket is `lower < t <= upper`. |
+| `repricing_gap(positions, curve)` | Repricing gap table: assets, liabilities, gap and cumulative gap in each Basel bucket, plus the bucket midpoints. Returns a dict of arrays. |
 
 ### `alm.insurance.life_insurance`
 

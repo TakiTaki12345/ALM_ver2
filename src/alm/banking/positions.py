@@ -7,6 +7,14 @@ from alm.core.cashflow import CashFlow
 # Sign convention: assets are positive cash flows, liabilities negative.
 OVERNIGHT = 1 / 365
 
+# Basel caps on core demand deposits, by category (SRP31 Table 4):
+#   category: (max core ratio, max average maturity of the core part in years)
+CORE_DEPOSIT_CAPS = {
+    "retail_transactional": (0.90, 5.0),
+    "retail_non_transactional": (0.70, 4.5),
+    "wholesale": (0.50, 4.0),
+}
+
 
 class Position:
     # Base class for every banking position.
@@ -88,17 +96,26 @@ class DemandDeposit(Position):
     # A demand deposit with no fixed maturity, split into two parts:
     #   non-core: can leave at any time, so it is repaid overnight;
     #   core:     stable, so it is repaid at its average maturity.
-    # DemandDeposit(100, core_ratio=0.6, core_maturity=3).cashflows(curve)
+    # The core ratio and average maturity may not exceed the Basel caps for the
+    # deposit's category (CORE_DEPOSIT_CAPS).
+    # DemandDeposit(100, "retail_transactional", 0.6, 3).cashflows(curve)
     #   → times [1/365, 3], amounts [-40, -60]
-    def __init__(self, balance, core_ratio, core_maturity):
+    def __init__(self, balance, category, core_ratio, core_maturity):
         if balance <= 0:
             raise ValueError("balance must be positive")
-        if not 0 <= core_ratio <= 1:
-            raise ValueError("core_ratio must be between 0 and 1")
-        if core_maturity <= OVERNIGHT:
-            raise ValueError("core_maturity must be longer than overnight")
+        if category not in CORE_DEPOSIT_CAPS:
+            raise ValueError(f"category must be one of {list(CORE_DEPOSIT_CAPS)}")
+
+        max_ratio, max_maturity = CORE_DEPOSIT_CAPS[category]
+        if not 0 <= core_ratio <= max_ratio:
+            raise ValueError(f"core_ratio must be between 0 and {max_ratio}")
+        if not OVERNIGHT < core_maturity <= max_maturity:
+            raise ValueError(
+                f"core_maturity must be above overnight and at most {max_maturity}"
+            )
 
         self.balance = balance
+        self.category = category
         self.core_ratio = core_ratio
         self.core_maturity = core_maturity
 
