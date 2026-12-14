@@ -86,6 +86,14 @@ Every position inherits from `Position` and overrides `.cashflows(curve)`, which
 | `BASEL_BUCKETS` | The 19 Basel time buckets (SRP31 Table 3) as rows of `(upper bound, midpoint)`. A bucket is `lower < t <= upper`. |
 | `repricing_gap(positions, curve)` | Repricing gap table: assets, liabilities, gap and cumulative gap in each Basel bucket, plus the bucket midpoints. Returns a dict of arrays. |
 
+### `alm.banking.eve`
+
+| Function | Description |
+| --- | --- |
+| `economic_value(positions, curve)` | EVE the Basel way: the gap in each bucket discounted from the bucket midpoint. |
+| `eve_changes(positions, curve, scenarios)` | `{scenario name: ΔEVE}`, where ΔEVE = EVE on the shocked curve − EVE on the base curve (negative = loss). `scenarios` is `{name: curve}`, e.g. from `basel_scenarios`. |
+| `eve_outlier_test(changes, tier1_capital, threshold=0.15)` | Largest EVE loss across the scenarios against 15% of Tier 1 capital. Returns the worst scenario, the loss, the loss / Tier 1 ratio and whether the bank is an outlier. |
+
 ### `alm.insurance.life_insurance`
 
 | Function | Description |
