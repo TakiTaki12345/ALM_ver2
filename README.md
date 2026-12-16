@@ -119,6 +119,7 @@ Each notebook shows the basic functions first, then how the modules work togethe
 | [02 Interest rate risk](notebooks/02_interest_rate_risk.ipynb) | Duration, convexity, effective duration; the six Basel shocks and the floor | A small bank's ΔEVE under each Basel shock, checked against its equity duration |
 | [03 Life insurance](notebooks/03_life_insurance.ipynb) | SULT table, survival, insurance and annuity prices, net premiums (checked against published SULT values) | An annuity block turned into a `CashFlow`, with its duration and its value under the Basel shocks |
 | [04 End-to-end ALM](notebooks/04_end_to_end_alm.ipynb) | Rate tree; plain, callable and putable bonds | The annuity liability immunized with zero-coupon bonds, then stress-tested with parallel moves and the Basel shocks |
+| [05 Bank IRRBB](notebooks/05_bank_irrbb.ipynb) | Banking positions, the Basel repricing gap table, ΔEVE under the six shocks, the outlier test, the deposit caps | Each bucket's share of the worst ΔEVE, and how the core deposit maturity assumption decides whether the bank is an outlier |
 
 ## Example
 
